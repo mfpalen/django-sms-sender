@@ -1,0 +1,57 @@
+{% extends "sms_app/base.html" %}
+{% block title %}History &middot; Django SMS Sender{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Message history &amp; dashboard</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="stat-num">{{ stats.total }}</div><div class="text-muted small">Total attempts</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="stat-num text-warning">{{ stats.submitted }}</div><div class="text-muted small">Submitted to provider</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="stat-num text-success">{{ stats.delivered }}</div><div class="text-muted small">Delivery confirmed</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="stat-num text-danger">{{ stats.failed }}</div><div class="text-muted small">Failed</div></div></div></div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{% url 'sms_app:history' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+  <a href="?status=submitted" class="btn btn-sm {% if status_filter == 'submitted' %}btn-primary{% else %}btn-outline-primary{% endif %}">Submitted</a>
+  <a href="?status=failed" class="btn btn-sm {% if status_filter == 'failed' %}btn-primary{% else %}btn-outline-primary{% endif %}">Failed</a>
+</div>
+
+<p class="small text-muted">
+  "Submitted" means the provider accepted the request. It is <strong>not</strong> proof of delivery.
+  Press <em>Refresh status</em> to ask the SMS provider ({{ SMS_PROVIDER_NAME }}) for the latest delivery status.
+</p>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Date &amp; time</th><th>Recipient</th><th>Message</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for sms in sms_list %}
+        <tr>
+          <td class="text-nowrap small">{{ sms.created_at|date:"M d, Y g:i A" }}</td>
+          <td class="text-nowrap">{{ sms.recipient }}{% if sms.contact %}<div class="small text-muted">{{ sms.contact.name }}</div>{% endif %}</td>
+          <td class="msg-cell">{{ sms.body|truncatechars:120 }}
+            {% if sms.error_message %}<div class="small text-danger mt-1">{{ sms.error_message }}</div>{% endif %}
+          </td>
+          <td><span class="badge text-bg-{{ sms.badge_class }}">{{ sms.delivery_label }}</span>
+            {% if sms.backend == "console" %}<div class="small text-muted">test mode</div>{% endif %}
+          </td>
+          <td class="text-end">
+            {% if sms.status == "submitted" and sms.provider_sid %}
+              <form method="post" action="{% url 'sms_app:refresh_status' sms.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-secondary text-nowrap" type="submit">Refresh status</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No messages yet. <a href="{% url 'sms_app:send' %}">Send your first SMS</a>.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "sms_app/base.html" %}
+{% block title %}Send SMS &middot; Django SMS Sender{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Send an SMS</h1>
+        <p class="text-muted mb-1 small">Sending via <strong>{{ SMS_PROVIDER_NAME }}</strong></p>
+        <p class="text-muted mb-4">Enter the recipient's number, write your message, and press <strong>Send SMS</strong>.</p>
+
+        <form method="post" novalidate id="sms-form">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.contact.id_for_label }}">{{ form.contact.label }}</label>
+            {{ form.contact }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }} <span class="text-danger">*</span></label>
+            <input type="tel" name="phone_number" id="{{ form.phone_number.id_for_label }}"
+                   class="form-control {% if form.phone_number.errors %}is-invalid{% endif %}"
+                   placeholder="+639171234567" autocomplete="tel" inputmode="tel" maxlength="25"
+                   value="{{ form.phone_number.value|default_if_none:'' }}">
+            {% for error in form.phone_number.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            <div class="form-text">{{ form.phone_number.help_text }}</div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label" for="id_message">{{ form.message.label }} <span class="text-danger">*</span></label>
+            <textarea name="message" id="id_message" rows="5" maxlength="{{ max_length }}"
+                      class="form-control {% if form.message.errors %}is-invalid{% endif %}"
+                      placeholder="Type your message here...">{{ form.message.value|default_if_none:'' }}</textarea>
+            {% for error in form.message.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="d-flex justify-content-between small text-muted mb-4" id="counter" data-max="{{ max_length }}">
+            <span><span id="char-count">0</span> / {{ max_length }} characters</span>
+            <span><span id="segment-count">0</span> SMS segment(s) &middot; <span id="encoding">GSM-7</span></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary px-4" id="send-btn">
+            <span class="spinner-border spinner-border-sm me-1 d-none" id="send-spinner" aria-hidden="true"></span>
+            Send SMS
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted mb-3">Message preview</h2>
+        <div class="phone-preview">
+          <div class="phone-to small text-muted mb-2">To: <span id="preview-to">&mdash;</span></div>
+          <div class="bubble" id="preview-body"><span class="text-muted fst-italic">Your message will appear here.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 text-uppercase text-muted mb-0">Recent attempts</h2>
+          <a href="{% url 'sms_app:history' %}" class="small">View all</a>
+        </div>
+        {% if recent %}
+          <ul class="list-group list-group-flush">
+            {% for sms in recent %}
+              <li class="list-group-item px-0">
+                <div class="d-flex justify-content-between">
+                  <strong>{{ sms.recipient }}</strong>
+                  <span class="badge text-bg-{{ sms.badge_class }}">{{ sms.delivery_label }}</span>
+                </div>
+                <div class="small text-muted text-truncate">{{ sms.body }}</div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">No messages sent yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ contact_numbers|json_script:"contact-numbers" }}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Django SMS Sender{% endblock %}</title>
+  <link href="{% static 'sms_app/vendor/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'sms_app/style.css' %}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-md navbar-dark bg-primary mb-4">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="{% url 'sms_app:send' %}">&#9993; Django SMS Sender</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      {% with name=request.resolver_match.url_name %}
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link {% if name == 'send' %}active{% endif %}" href="{% url 'sms_app:send' %}">Send SMS</a></li>
+        <li class="nav-item"><a class="nav-link {% if name == 'history' %}active{% endif %}" href="{% url 'sms_app:history' %}">History</a></li>
+        <li class="nav-item"><a class="nav-link {% if name == 'contacts' %}active{% endif %}" href="{% url 'sms_app:contacts' %}">Contacts</a></li>
+      </ul>
+      {% endwith %}
+    </div>
+  </div>
+</nav>
+
+<main class="container pb-5">
+  {% if SMS_BACKEND == "console" %}
+    <div class="alert alert-secondary small py-2">
+      <strong>Test mode:</strong> SMS_BACKEND is set to <code>console</code>, so messages are only logged and are <u>not</u> sent to a real phone.
+    </div>
+  {% endif %}
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="text-center text-muted small pb-4">
+  IT 120 &ndash; Integrative Programming and Technologies &middot; Django SMS sender &middot; Provider: {{ SMS_PROVIDER_NAME }}
+</footer>
+
+<script src="{% static 'sms_app/vendor/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'sms_app/app.js' %}"></script>
+</body>
+</html>
