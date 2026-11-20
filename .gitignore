@@ -1,0 +1,27 @@
+# Secrets - never commit real credentials
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local database and logs
+db.sqlite3
+db.sqlite3-journal
+*.log
+
+# Collected static files / editors / OS
+staticfiles/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+docs/
