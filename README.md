@@ -284,11 +284,11 @@ Result: **41 tests, all passed** (`Ran 41 tests ... OK`).
 
 ### Live test with TextBee
 
-*Fill this in after testing with your own TextBee account and phone:*
+Tested with a real TextBee account and Android phone (middle digits hidden for privacy):
 
 | Date | Recipient (verified) | Result shown in app | Status after Refresh | Received on phone? |
 |---|---|---|---|---|
-| | +63XXXXXXXXXX | | | |
+| Dec 30, 2026 | +63907\*\*\*\*\*18 | Submitted to the SMS provider | Delivered (confirmed by provider) | Yes |
 
 ## 12. Known limitations
 
